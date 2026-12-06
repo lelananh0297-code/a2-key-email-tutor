@@ -195,11 +195,24 @@ async function checkTeacher(){
   .maybeSingle();
 
  if(error || !data){
+  console.error("Teacher access check:", {
+    error: error,
+    data: data,
+    userId: session.user.id,
+    email: session.user.email
+  });
+
+  message(
+    "loginMessage",
+    error
+      ? "Database error: " + error.message
+      : "No teacher admin record found for this user."
+  );
+
   await client.auth.signOut();
   setLoggedIn(false);
-  message("loginMessage","This account does not have teacher admin access.");
   return;
- }
+}
  setLoggedIn(true);
  await loadTasks();
 }
