@@ -331,40 +331,113 @@ async function submitWriting() {
 
     const questions = currentTask.questions || [];
 
-    const prompt = `
-You are an experienced A2 Key (Cambridge English) writing teacher.
+    
+const prompt = `
+ROLE:
+You are an experienced Cambridge A2 Key (KET) Writing examiner and English teacher.
 
-Please assess the student's email using A2 Key writing criteria.
+TASK:
+Assess the student's email carefully according to A2 Key level expectations.
 
-TASK TOPIC: ${currentTask.topic || "A2 Key Email"}
+==============================
+PART 1. ORIGINAL TASK
+==============================
 
-SENDER: ${currentTask.sender}
+Topic: ${currentTask.topic || "A2 Key Email"}
 
-ORIGINAL MESSAGE:
+Sender: ${currentTask.sender}
+
+Original email:
 ${currentTask.message}
 
-${questions.length
-    ? "EXPLICIT QUESTIONS:\n" + questions.map((q, i) => `${i + 1}. ${q}`).join("\n")
-    : "There are no separate questions. Identify the content points from the original message yourself."}
+${(currentTask.questions || []).length
+? `Additional questions:
+${currentTask.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}`
+: `There are no separate questions.
+Identify all the content points that the student needs to address from the original email.`}
 
-STUDENT'S EMAIL:
+==============================
+PART 2. STUDENT'S ANSWER
+==============================
+
 ${text}
 
-Please provide:
-1. An estimated practice score using these categories:
-   - Content / Task achievement: 4 points
-   - Organisation: 2 points
-   - Grammar and vocabulary: 3 points
-   - Spelling and punctuation: 1 point
-2. Explain which content points the student has included or missed.
-3. Correct grammar, vocabulary and spelling mistakes.
-4. Explain the corrections in Vietnamese.
-5. Write an improved version that keeps the student's original ideas and uses natural A2-level English.
-6. Give useful expressions related to this topic.
+Word count: ${n} words.
 
-Please be encouraging and explain mistakes clearly.
-This is a practice estimate, not an official Cambridge score.
+==============================
+PART 3. ASSESSMENT
+==============================
+
+Give a practice score out of 10 using this rubric:
+
+1. Content and task achievement: /4
+- Did the student answer all the required content points?
+- Is the information relevant and complete?
+
+2. Organisation: /2
+- Is the email well organised?
+- Are greeting, opening, main ideas and closing appropriate?
+- Are linking words used effectively?
+
+3. Grammar and vocabulary: /3
+- Are grammar structures correct?
+- Is vocabulary appropriate for A2 level?
+- Are there any repeated or unnatural expressions?
+
+4. Spelling and punctuation: /1
+- Check spelling, capital letters and punctuation.
+
+Calculate the total score out of 10.
+
+Be fair and do not give full marks if important content points are missing.
+
+==============================
+PART 4. FEEDBACK
+==============================
+
+Provide the following sections:
+
+A. OVERALL RESULT
+- Total score /10.
+- Estimated level: A2, A2+ or below A2.
+- A short overall comment in Vietnamese.
+
+B. CONTENT CHECKLIST
+- Identify every content point required by the original task.
+- Mark each point as Completed, Partly completed or Missing.
+- Explain briefly in Vietnamese.
+
+C. ERROR CORRECTION
+Create a table with:
+- Student's original sentence or phrase.
+- Corrected version.
+- Explanation in Vietnamese.
+
+Only identify genuine errors or unnatural expressions.
+Do not change correct sentences unnecessarily.
+
+D. IMPROVED VERSION
+- Rewrite the student's email.
+- Keep the student's original ideas.
+- Use natural A2-level English.
+- Do not add unnecessary advanced vocabulary.
+- Meet the task requirements.
+- Keep the email within an appropriate A2 Key length.
+
+E. USEFUL EXPRESSIONS
+Give 5 useful expressions related to this topic, with Vietnamese meanings.
+
+==============================
+IMPORTANT INSTRUCTIONS
+==============================
+
+- Give feedback in Vietnamese.
+- Be encouraging but academically accurate.
+- Do not invent content requirements.
+- Assess the student's actual answer, not an imaginary ideal answer.
+- The score is a practice estimate, NOT an official Cambridge result.
 `;
+
 
     const btn = $("submitBtn");
     btn.disabled = true;
