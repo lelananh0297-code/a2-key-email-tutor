@@ -118,7 +118,6 @@ async function generateTask() {
 
         let available = data;
 
-        // Avoid showing the same task twice in a row when possible.
         if (data.length > 1 && currentTask) {
             available = data.filter(t => t.id !== currentTask.id);
         }
@@ -294,16 +293,31 @@ function renderTemplates() {
 renderTemplates();
 
 // ======================================
-// COPY → OPEN CHATGPT
+// STUDENT HISTORY STORAGE
 // ======================================
 
 function readHistory() {
     try {
-        return JSON.parse(localStorage.getItem("a2key_history") || "[]");
+        const data = JSON.parse(
+            localStorage.getItem("a2key_history") || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
     } catch {
         return [];
     }
 }
+
+function saveHistory(history) {
+    localStorage.setItem(
+        "a2key_history",
+        JSON.stringify(history.slice(0, 50))
+    );
+}
+
+// ======================================
+// COPY → OPEN CHATGPT
+// ======================================
 
 async function submitWriting() {
     const text = $("emailEditor").value.trim();
@@ -329,10 +343,7 @@ async function submitWriting() {
         return;
     }
 
-    const questions = currentTask.questions || [];
-
-    
-const prompt = `
+    const prompt = `
 ROLE:
 You are an experienced Cambridge A2 Key (KET) Writing examiner and English teacher.
 
@@ -438,12 +449,10 @@ IMPORTANT INSTRUCTIONS
 - The score is a practice estimate, NOT an official Cambridge result.
 `;
 
-
     const btn = $("submitBtn");
     btn.disabled = true;
     btn.textContent = "Opening ChatGPT…";
 
-    // Open the page directly from the click action.
     window.open("https://chatgpt.com/", "_blank");
 
     try {
@@ -455,16 +464,13 @@ IMPORTANT INSTRUCTIONS
             topic: currentTask.topic || "A2 Key email",
             task: currentTask,
             answer: text,
-            wordCount: n
+            wordCount: n,
+            feedback: ""
         };
 
         const history = readHistory();
         history.unshift(record);
-
-        localStorage.setItem(
-            "a2key_history",
-            JSON.stringify(history.slice(0, 50))
-        );
+        saveHistory(history);
 
         showToast("Prompt copied! Paste it into ChatGPT.");
         renderProgress();
@@ -482,39 +488,196 @@ $("submitBtn").textContent = "📋 Copy → Open ChatGPT";
 $("submitBtn").addEventListener("click", submitWriting);
 
 // ======================================
+// SAVE / EDIT / DELETE FEEDBACK
+// ======================================
+
+function saveFeedback(recordId) {
+    const input = document.querySelector(
+        `[data-feedback-input="${recordId}"]`
+    );
+
+    if (!input) return;
+
+    const feedback = input.value.trim();
+
+    if (!feedback) {
+        showToast("Please paste your ChatGPT feedback first.");
+        input.focus();
+        return;
+    }
+
+    const history = readHistory();
+    const record = history.find(
+        r => String(r.id) === String(recordId)
+    );
+
+    if (!record) {
+        showToast("Writing attempt not found.");
+        return;
+    }
+
+    record.feedback = feedback;
+    record.feedbackUpdatedAt = new Date().toISOString();
+
+    saveHistory(history);
+    renderProgress();
+
+    showToast("Your feedback has been saved!");
+}
+
+function deleteFeedback(recordId) {
+    const history = readHistory();
+    const record = history.find(
+        r => String(r.id) === String(recordId)
+    );
+
+    if (!record || !record.feedback) return;
+
+    if (!confirm("Delete the saved feedback for this writing attempt?")) {
+        return;
+    }
+
+    record.feedback = "";
+    record.feedbackUpdatedAt = null;
+
+    saveHistory(history);
+    renderProgress();
+
+    showToast("Feedback deleted.");
+}
+
+// ======================================
+// DISPLAY SAVED FEEDBACK
+// ======================================
+
+function renderFeedbackList(history) {
+    const container = $("feedbackList");
+    if (!container) return;
+
+    const saved = history.filter(
+        r => r.feedback && r.feedback.trim()
+    );
+
+    if (!saved.length) {
+        container.innerHTML = `
+            <p class="empty-state">
+                No saved feedback yet. Go to Previous attempts,
+                paste your ChatGPT feedback and save it here.
+            </p>`;
+        return;
+    }
+
+    container.innerHTML = saved.map(r => `
+        <div class="history-item feedback-item">
+            <div>
+                <b>${escapeHTML(r.topic || "A2 Key email")}</b>
+                <small>
+                    ${new Date(r.date).toLocaleString()}
+                    · ${r.wordCount} words
+                </small>
+                <p><b>Your original writing:</b></p>
+                <div style="white-space:pre-wrap">${escapeHTML(r.answer)}</div>
+                <p><b>ChatGPT feedback:</b></p>
+                <div style="white-space:pre-wrap">${escapeHTML(r.feedback)}</div>
+                <small>
+                    Saved: ${r.feedbackUpdatedAt
+                        ? new Date(r.feedbackUpdatedAt).toLocaleString()
+                        : "Date unavailable"}
+                </small>
+
+                <details class="feedback-edit">
+                    <summary>Edit feedback</summary>
+                    <textarea
+                        data-feedback-input="${r.id}"
+                        rows="8"
+                    >${escapeHTML(r.feedback)}</textarea>
+                    <div class="history-actions">
+                        <button data-save-feedback="${r.id}">Save changes</button>
+                        <button data-delete-feedback="${r.id}">Delete feedback</button>
+                    </div>
+                </details>
+            </div>
+        </div>
+    `).join("");
+}
+
+// ======================================
 // STUDENT HISTORY / PROGRESS
 // ======================================
 
 function renderProgress() {
-    const h = readHistory();
+    const history = readHistory();
 
-    $("attemptCount").textContent = h.length;
+    $("attemptCount").textContent = history.length;
+
+    const savedCount = history.filter(
+        r => r.feedback && r.feedback.trim()
+    ).length;
+
+    if ($("savedFeedbackCount")) {
+        $("savedFeedbackCount").textContent = savedCount;
+    }
 
     if ($("averageScore")) $("averageScore").textContent = "—";
     if ($("bestScore")) $("bestScore").textContent = "—";
 
     if ($("scoreChart")) {
-        $("scoreChart").innerHTML =
-            '<p class="empty-state">AI scores are not stored on this website. Copy your writing to ChatGPT to receive feedback.</p>';
+        $("scoreChart").innerHTML = `
+            <p class="empty-state">
+                Your writing attempts are saved below.
+                ChatGPT feedback can be stored in My AI Feedback.
+            </p>`;
     }
 
-    $("historyList").innerHTML = h.length
-        ? h.map(r => `
+    $("historyList").innerHTML = history.length
+        ? history.map(r => `
             <div class="history-item">
                 <div>
                     <b>${escapeHTML(r.topic || "A2 Key email")}</b>
-                    <small>${new Date(r.date).toLocaleString()} · ${r.wordCount} words</small>
-                </div>
-                <div class="history-actions">
-                    <button data-open="${r.id}">Review</button>
+                    <small>
+                        ${new Date(r.date).toLocaleString()}
+                        · ${r.wordCount} words
+                    </small>
+                    <div class="history-actions">
+                        <button data-open="${r.id}">Review writing</button>
+                    </div>
+
+                    <details class="feedback-entry">
+                        <summary>
+                            ${r.feedback
+                                ? "📝 Update ChatGPT feedback"
+                                : "💬 Paste ChatGPT feedback"}
+                        </summary>
+
+                        <p>
+                            Copy the feedback from ChatGPT and paste it
+                            into the box below.
+                        </p>
+
+                        <textarea
+                            data-feedback-input="${r.id}"
+                            rows="7"
+                            placeholder="Paste your complete ChatGPT feedback here..."
+                        >${escapeHTML(r.feedback || "")}</textarea>
+
+                        <div class="history-actions">
+                            <button data-save-feedback="${r.id}">
+                                ${r.feedback ? "Update feedback" : "Save feedback"}
+                            </button>
+                        </div>
+                    </details>
                 </div>
             </div>
         `).join("")
         : '<p class="empty-state">No saved writing yet. Your practice history will appear here.</p>';
 
+    // Review original writing
     $("historyList").querySelectorAll("[data-open]").forEach(b => {
         b.addEventListener("click", () => {
-            const r = readHistory().find(x => String(x.id) === b.dataset.open);
+            const r = readHistory().find(
+                x => String(x.id) === b.dataset.open
+            );
+
             if (!r) return;
 
             showPage("practice");
@@ -523,15 +686,50 @@ function renderProgress() {
             updateCounter();
         });
     });
+
+    // Save or update feedback
+    document.querySelectorAll("[data-save-feedback]").forEach(b => {
+        b.addEventListener("click", () => {
+            saveFeedback(b.dataset.saveFeedback);
+        });
+    });
+
+    // Delete saved feedback
+    document.querySelectorAll("[data-delete-feedback]").forEach(b => {
+        b.addEventListener("click", () => {
+            deleteFeedback(b.dataset.deleteFeedback);
+        });
+    });
+
+    renderFeedbackList(history);
+
+    // Bind buttons inside My AI Feedback
+    $("feedbackList")?.querySelectorAll("[data-save-feedback]").forEach(b => {
+        b.addEventListener("click", () => {
+            saveFeedback(b.dataset.saveFeedback);
+        });
+    });
+
+    $("feedbackList")?.querySelectorAll("[data-delete-feedback]").forEach(b => {
+        b.addEventListener("click", () => {
+            deleteFeedback(b.dataset.deleteFeedback);
+        });
+    });
 }
+
+// ======================================
+// CLEAR HISTORY
+// ======================================
 
 $("clearHistoryBtn").addEventListener("click", () => {
     if (!readHistory().length) return;
 
-    if (confirm("Delete all saved writing history from this device?")) {
+    if (confirm(
+        "Delete all saved writing attempts AND their feedback from this device?"
+    )) {
         localStorage.removeItem("a2key_history");
         renderProgress();
-        showToast("History cleared.");
+        showToast("Writing history and feedback cleared.");
     }
 });
 
