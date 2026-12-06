@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8efff">
+  <title>A2 Key Email Studio ✉️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar glass">
+    <a class="brand" href="#" data-page="home"><span class="brand-icon">✉️</span><span>A2 Key <b>Email Studio</b></span></a>
+    <nav>
+      <button class="nav-link active" data-page="home">Home</button>
+      <button class="nav-link" data-page="practice">Writing Practice</button>
+      <button class="nav-link" data-page="templates">Email Templates</button>
+      <button class="nav-link" data-page="progress">My Progress</button>
+    </nav>
+    <span class="level-pill">A2 · KEY</span>
+  </header>
+
+  <main>
+    <section id="home" class="page active-page">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">YOUR FRIENDLY WRITING COMPANION</span>
+          <h1>Write better emails,<br><span>one practice at a time.</span></h1>
+          <p>Practise Cambridge A2 Key email writing with fresh exam-style tasks, helpful hints and personal AI feedback.</p>
+          <div class="hero-actions">
+            <button class="primary-btn" data-go="practice">Start practising <span>→</span></button>
+            <button class="secondary-btn" data-go="templates">Explore templates</button>
+          </div>
+          <div class="hero-note">✨ Short tasks · Clear feedback · Steady progress</div>
+        </div>
+        <div class="hero-art glass">
+          <div class="art-sparkle">✦</div><div class="mail-illustration">💌</div>
+          <div class="art-label label-top">A2 Key practice</div>
+          <div class="art-label label-bottom">You've got this! 🌷</div>
+        </div>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card glass"><div class="feature-icon pink">🎲</div><h3>Fresh exam tasks</h3><p>Practise with realistic messages and exactly three content points.</p></article>
+        <article class="feature-card glass"><div class="feature-icon blue">🪄</div><h3>AI writing feedback</h3><p>See what you did well, what to improve and how to correct mistakes.</p></article>
+        <article class="feature-card glass"><div class="feature-icon purple">📈</div><h3>Track your progress</h3><p>Keep your attempts on this device and watch your scores develop.</p></article>
+      </div>
+      <div class="exam-tip glass"><span>💡</span><div><b>Remember the task:</b> Read the message carefully, answer all three questions and write at least 25 words.</div></div>
+    </section>
+
+    <section id="practice" class="page">
+      <div class="section-heading">
+        <div><span class="eyebrow">PART 6 · EMAIL WRITING</span><h2>Your writing workspace</h2><p>Read the message, plan your ideas and write a reply.</p></div>
+        <button id="generateBtn" class="primary-btn">✨ Generate New Task</button>
+      </div>
+      <div class="workspace">
+        <aside class="question-column">
+          <article class="panel glass">
+            <div class="panel-heading"><span class="mini-icon">📨</span><div><span class="eyebrow">YOUR NEW TASK</span><h3>Incoming message</h3></div></div>
+            <div class="from-line"><span>FROM</span><b id="senderName">Alex</b></div>
+            <div class="message-card"><p id="incomingMessage">Hi! I'm having a birthday party next Saturday. Would you like to come?</p></div>
+            <div class="points-title">Please answer these 3 questions:</div>
+            <ol id="questionList" class="question-list">
+              <li>What time can you arrive?</li><li>What food would you like to eat?</li><li>What activities shall we do?</li>
+            </ol>
+            <div class="task-instruction"><b>✍️ Your task</b><p id="taskInstruction">Write an email to Alex and answer the questions.</p><strong>Write 25 words or more.</strong></div>
+            <div class="task-actions"><button id="anotherTopicBtn" class="text-btn">↻ Show another topic</button><button id="randomTaskBtn" class="text-btn">🎲 Random task</button></div>
+          </article>
+          <article id="hintsPanel" class="panel glass hints-panel hidden">
+            <div class="panel-heading"><span class="mini-icon">💡</span><h3>Writing hints</h3></div>
+            <div id="hintsContent"></div>
+          </article>
+          <button id="hintsBtn" class="soft-btn">💡 Show Writing Hints</button>
+        </aside>
+
+        <section class="editor-column">
+          <article class="panel glass editor-panel">
+            <div class="editor-top"><div><span class="eyebrow">YOUR REPLY</span><h3>Write your email</h3></div><span class="writing-badge">✏️ Your turn</span></div>
+            <div class="email-frame">
+              <div class="email-line"><span>To</span><b id="toName">Alex</b></div>
+              <label for="emailEditor">Message</label>
+              <textarea id="emailEditor" spellcheck="true" placeholder="Hi Alex,
+
+Write your reply here...
+
+Best wishes,
+Your name"></textarea>
+            </div>
+            <div class="editor-footer">
+              <div class="counter-row"><span id="wordCount" class="word-count low">0 words</span><span id="charCount">0 characters</span><span class="minimum-note">Minimum: 25 words</span></div>
+              <div class="editor-buttons"><button id="clearBtn" class="secondary-btn">Clear</button><button id="submitBtn" class="primary-btn">Submit for AI feedback ✨</button></div>
+            </div>
+            <p class="privacy-note">Your writing is sent to the configured AI service for assessment. Do not include personal information.</p>
+          </article>
+          <div id="loadingBox" class="loading-box glass hidden"><div class="loader"></div><div><b>Reading your email...</b><p>Checking your answers, grammar and organisation.</p></div></div>
+          <div id="errorBox" class="error-box hidden" role="alert"></div>
+          <section id="report" class="report hidden"></section>
+        </section>
+      </div>
+    </section>
+
+    <section id="templates" class="page">
+      <div class="section-heading"><div><span class="eyebrow">WRITE WITH CONFIDENCE</span><h2>Email writing templates</h2><p>Useful building blocks. Choose the expression that fits your message.</p></div></div>
+      <div id="templateGrid" class="template-grid"></div>
+    </section>
+
+    <section id="progress" class="page">
+      <div class="section-heading"><div><span class="eyebrow">YOUR LEARNING JOURNEY</span><h2>My progress</h2><p>Your practice history is saved on this device.</p></div><button id="clearHistoryBtn" class="text-btn danger-text">Clear history</button></div>
+      <div class="stats-grid">
+        <article class="stat-card glass"><span>📝</span><small>Attempts</small><b id="attemptCount">0</b></article>
+        <article class="stat-card glass"><span>⭐</span><small>Average score</small><b id="averageScore">—</b></article>
+        <article class="stat-card glass"><span>🏆</span><small>Best score</small><b id="bestScore">—</b></article>
+      </div>
+      <article class="panel glass progress-panel"><div class="panel-heading"><span class="mini-icon">📊</span><h3>Score history</h3></div><div id="scoreChart" class="score-chart"><p class="empty-state">Complete your first writing task to see your progress here.</p></div></article>
+      <article class="panel glass"><div class="panel-heading"><span class="mini-icon">📚</span><h3>Previous attempts</h3></div><div id="historyList" class="history-list"><p class="empty-state">No submissions yet. Your completed tasks will appear here.</p></div></article>
+    </section>
+  </main>
+  <footer>Made for A2 Key learners <span>♡</span> Keep practising!</footer>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
