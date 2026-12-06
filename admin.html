@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8efff">
+<title>Teacher Admin | A2 Key Email Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.admin-wrap{max-width:1100px;margin:55px auto;padding:0 22px}
+.admin-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.admin-heading h1{font-size:clamp(26px,4vw,38px);color:#48415f}
+.admin-heading p{color:#89839e;margin-top:5px}
+.admin-card{padding:25px;margin-bottom:22px}
+.admin-form{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.admin-form .full{grid-column:1/-1}
+.admin-form label{display:block;font-weight:800;color:#655e7d;margin-bottom:7px}
+.admin-form input,.admin-form textarea,.login-box input{
+width:100%;border:1px solid rgba(175,158,210,.35);border-radius:13px;
+padding:12px 14px;background:rgba(255,255,255,.75);
+font:inherit;color:#49445f;outline:none
+}
+.admin-form textarea{min-height:100px;resize:vertical}
+.admin-form input:focus,.admin-form textarea:focus,.login-box input:focus{
+border-color:#b59be8;box-shadow:0 0 0 3px rgba(181,155,232,.13)
+}
+.admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.login-box{max-width:430px;margin:75px auto;padding:30px}
+.login-box h2{text-align:center;margin-bottom:8px;color:#51496d}
+.login-box p{text-align:center;color:#8a849e;margin-bottom:22px}
+.login-box label{display:block;margin:13px 0 6px;font-weight:800;color:#655e7d}
+.login-box .primary-btn{width:100%;margin-top:20px}
+.task-table-wrap{overflow-x:auto}
+.task-table{width:100%;border-collapse:collapse;min-width:680px}
+.task-table th,.task-table td{padding:13px 12px;text-align:left;border-bottom:1px solid rgba(180,166,210,.2)}
+.task-table th{color:#7c7398;font-size:12px}
+.task-table td{color:#514b68;font-size:14px}
+.status-on{color:#29966f;font-weight:900}
+.status-off{color:#c28b54;font-weight:900}
+.table-btn{border:0;background:rgba(255,255,255,.75);padding:7px 10px;border-radius:9px;cursor:pointer;font:inherit;color:#655b83;margin:2px}
+.table-btn:hover{background:#eee7ff}
+.table-btn.delete{color:#c45f7d}
+.admin-message{padding:12px 15px;border-radius:12px;margin:12px 0;font-weight:700;display:none}
+.admin-message.show{display:block}
+.admin-message.error{background:#fff0f2;color:#b54d68}
+.admin-message.success{background:#eaf8f1;color:#328467}
+.admin-top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:650px){
+ .admin-form{grid-template-columns:1fr}
+ .admin-form .full{grid-column:auto}
+ .admin-card{padding:17px}
+ .admin-wrap{margin-top:30px}
+}
+</style>
+</head>
+<body>
+<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+
+<header class="topbar glass">
+<a class="brand" href="index.html"><span class="brand-icon">✉️</span><span>A2 Key <b>Email Studio</b></span></a>
+<div class="admin-top-actions">
+<a href="index.html" class="text-btn">← Student website</a>
+<span class="level-pill">TEACHER ADMIN</span>
+</div>
+</header>
+
+<main class="admin-wrap">
+<section id="loginSection" class="login-box glass">
+<h2>Teacher Login ✨</h2>
+<p>Sign in to manage your A2 Key task bank.</p>
+<form id="loginForm">
+<label for="email">Email</label>
+<input id="email" type="email" autocomplete="username" required placeholder="Your teacher email">
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
+<button class="primary-btn" type="submit" id="loginBtn">Log in</button>
+</form>
+<div id="loginMessage" class="admin-message error"></div>
+</section>
+
+<section id="dashboard" hidden>
+<div class="admin-heading">
+<div>
+<span class="eyebrow">TASK BANK MANAGEMENT</span>
+<h1>Manage your email tasks 🌷</h1>
+<p>Add, edit, activate or remove practice tasks.</p>
+</div>
+<button id="logoutBtn" class="secondary-btn">Log out</button>
+</div>
+
+<section class="admin-card panel glass">
+<div class="panel-heading">
+<span class="mini-icon">✍️</span>
+<div><h3 id="formTitle">Add a new task</h3><p style="color:#918aa5;font-size:13px">Each task must contain exactly three questions.</p></div>
+</div>
+<form id="taskForm" class="admin-form">
+<input type="hidden" id="taskId">
+<div>
+<label for="topic">Topic</label>
+<input id="topic" required maxlength="100" placeholder="e.g. Birthday parties">
+</div>
+<div>
+<label for="sender">Sender name</label>
+<input id="sender" required maxlength="80" placeholder="e.g. Alex">
+</div>
+<div class="full">
+<label for="message">Incoming message</label>
+<textarea id="message" required maxlength="2000" placeholder="Write the message the student receives..."></textarea>
+</div>
+<div class="full">
+<label for="q1">Question 1</label>
+<input id="q1" required maxlength="250" placeholder="First question">
+</div>
+<div class="full">
+<label for="q2">Question 2</label>
+<input id="q2" required maxlength="250" placeholder="Second question">
+</div>
+<div class="full">
+<label for="q3">Question 3</label>
+<input id="q3" required maxlength="250" placeholder="Third question">
+</div>
+<div class="full">
+<label><input id="active" type="checkbox" checked style="width:auto;margin-right:7px"> Include this task in random selection</label>
+</div>
+<div class="full admin-actions">
+<button class="primary-btn" type="submit" id="saveBtn">Save task</button>
+<button class="secondary-btn" type="button" id="cancelEditBtn" hidden>Cancel editing</button>
+</div>
+</form>
+<div id="formMessage" class="admin-message"></div>
+</section>
+
+<section class="admin-card panel glass">
+<div class="admin-heading" style="margin-bottom:15px">
+<div><h2 style="font-size:23px">Your task bank</h2><p id="taskCount">Loading tasks...</p></div>
+<button id="refreshBtn" class="secondary-btn">↻ Refresh</button>
+</div>
+<div id="listMessage" class="admin-message"></div>
+<div class="task-table-wrap">
+<table class="task-table">
+<thead><tr><th>Topic</th><th>Sender</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="taskTableBody"><tr><td colspan="4">Loading...</td></tr></tbody>
+</table>
+</div>
+</section>
+</section>
+</main>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+const client = window.supabase.createClient(
+  window.SUPABASE_URL,
+  window.SUPABASE_ANON_KEY
+);
+
+let tasks = [];
+let editingId = null;
+
+function message(id,text,type="error"){
+ const el=$(id);
+ el.textContent=text;
+ el.className=`admin-message ${type} show`;
+}
+function clearMessage(id){
+ $(id).textContent="";
+ $(id).className="admin-message";
+}
+function escapeHTML(value=""){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function setLoggedIn(isLoggedIn){
+ $("loginSection").hidden=isLoggedIn;
+ $("dashboard").hidden=!isLoggedIn;
+}
+
+async function checkTeacher(){
+ const {data:{session}}=await client.auth.getSession();
+ if(!session){setLoggedIn(false);return;}
+ const {data,error}=await client
+  .from("teacher_admins")
+  .select("user_id")
+  .eq("user_id",session.user.id)
+  .maybeSingle();
+
+ if(error || !data){
+  await client.auth.signOut();
+  setLoggedIn(false);
+  message("loginMessage","This account does not have teacher admin access.");
+  return;
+ }
+ setLoggedIn(true);
+ await loadTasks();
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ clearMessage("loginMessage");
+ $("loginBtn").disabled=true;
+ $("loginBtn").textContent="Signing in...";
+ const {error}=await client.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+ $("loginBtn").disabled=false;
+ $("loginBtn").textContent="Log in";
+ if(error){
+  message("loginMessage",error.message);
+  return;
+ }
+ await checkTeacher();
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+ await client.auth.signOut();
+ setLoggedIn(false);
+ $("password").value="";
+});
+
+function resetForm(){
+ editingId=null;
+ $("taskForm").reset();
+ $("taskId").value="";
+ $("active").checked=true;
+ $("formTitle").textContent="Add a new task";
+ $("saveBtn").textContent="Save task";
+ $("cancelEditBtn").hidden=true;
+ clearMessage("formMessage");
+}
+$("cancelEditBtn").addEventListener("click",resetForm);
+
+$("taskForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ clearMessage("formMessage");
+ const payload={
+  topic:$("topic").value.trim(),
+  sender:$("sender").value.trim(),
+  message:$("message").value.trim(),
+  question_1:$("q1").value.trim(),
+  question_2:$("q2").value.trim(),
+  question_3:$("q3").value.trim(),
+  is_active:$("active").checked,
+  updated_at:new Date().toISOString()
+ };
+ $("saveBtn").disabled=true;
+ $("saveBtn").textContent="Saving...";
+ let result;
+ if(editingId){
+  result=await client.from("email_tasks").update(payload).eq("id",editingId);
+ }else{
+  result=await client.from("email_tasks").insert(payload);
+ }
+ $("saveBtn").disabled=false;
+ $("saveBtn").textContent=editingId?"Update task":"Save task";
+ if(result.error){
+  message("formMessage",result.error.message);
+  return;
+ }
+ message("formMessage",editingId?"Task updated successfully!":"Task added successfully!","success");
+ resetForm();
+ await loadTasks();
+});
+
+function editTask(id){
+ const t=tasks.find(x=>x.id===id);
+ if(!t)return;
+ editingId=id;
+ $("taskId").value=id;
+ $("topic").value=t.topic;
+ $("sender").value=t.sender;
+ $("message").value=t.message;
+ $("q1").value=t.question_1;
+ $("q2").value=t.question_2;
+ $("q3").value=t.question_3;
+ $("active").checked=t.is_active;
+ $("formTitle").textContent="Edit task";
+ $("saveBtn").textContent="Update task";
+ $("cancelEditBtn").hidden=false;
+ clearMessage("formMessage");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function toggleTask(id){
+ const t=tasks.find(x=>x.id===id);
+ if(!t)return;
+ const {error}=await client.from("email_tasks")
+  .update({is_active:!t.is_active,updated_at:new Date().toISOString()})
+  .eq("id",id);
+ if(error){alert(error.message);return;}
+ await loadTasks();
+}
+async function deleteTask(id){
+ const t=tasks.find(x=>x.id===id);
+ if(!t || !confirm(`Delete the task "${t.topic}" permanently?`))return;
+ const {error}=await client.from("email_tasks").delete().eq("id",id);
+ if(error){alert(error.message);return;}
+ await loadTasks();
+}
+
+async function loadTasks(){
+ $("taskTableBody").innerHTML='<tr><td colspan="4">Loading...</td></tr>';
+ const {data,error}=await client.from("email_tasks")
+  .select("*").order("created_at",{ascending:false});
+ if(error){
+  $("taskTableBody").innerHTML="";
+  $("taskCount").textContent="Could not load tasks";
+  message("listMessage",error.message);
+  return;
+ }
+ tasks=data||[];
+ $("taskCount").textContent=`${tasks.length} task(s) in your bank`;
+ if(!tasks.length){
+  $("taskTableBody").innerHTML='<tr><td colspan="4">No tasks yet. Add your first task above.</td></tr>';
+  return;
+ }
+ $("taskTableBody").innerHTML=tasks.map(t=>`
+  <tr>
+   <td><b>${escapeHTML(t.topic)}</b></td>
+   <td>${escapeHTML(t.sender)}</td>
+   <td class="${t.is_active?"status-on":"status-off"}">${t.is_active?"Active":"Inactive"}</td>
+   <td>
+    <button class="table-btn" data-edit="${t.id}">Edit</button>
+    <button class="table-btn" data-toggle="${t.id}">${t.is_active?"Disable":"Enable"}</button>
+    <button class="table-btn delete" data-delete="${t.id}">Delete</button>
+   </td>
+  </tr>`).join("");
+
+ $("taskTableBody").querySelectorAll("[data-edit]").forEach(b=>
+  b.addEventListener("click",()=>editTask(b.dataset.edit)));
+ $("taskTableBody").querySelectorAll("[data-toggle]").forEach(b=>
+  b.addEventListener("click",()=>toggleTask(b.dataset.toggle)));
+ $("taskTableBody").querySelectorAll("[data-delete]").forEach(b=>
+  b.addEventListener("click",()=>deleteTask(b.dataset.delete)));
+}
+$("refreshBtn").addEventListener("click",loadTasks);
+
+client.auth.onAuthStateChange((_event,session)=>{
+ if(!session)setLoggedIn(false);
+});
+
+if(!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY){
+ setLoggedIn(false);
+ message("loginMessage","Supabase configuration is missing. Check config.js.");
+}else{
+ checkTeacher();
+}
+})();
+</script>
+</body>
+</html>
