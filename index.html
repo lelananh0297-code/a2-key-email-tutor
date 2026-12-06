@@ -244,9 +244,9 @@ Your name"></textarea>
 
         <article class="stat-card glass">
           <span>💬</span>
-          <small>AI scores</small>
-          <b>—</b>
-        </article>
+          <small>Saved feedbacks</small>
+          <b id="savedFeedbackCount">0</b>
+        </article>>
 
         <article class="stat-card glass">
           <span>🌷</span>
@@ -272,6 +272,21 @@ Your name"></textarea>
         </div>
         <div id="historyList" class="history-list">
           <p class="empty-state">No saved writing yet. Your practice history will appear here.</p>
+        </div>
+      </article>
+      <article class="panel glass">
+        <div class="panel-heading">
+          <span class="mini-icon">💬</span>
+          <div>
+            <h3>My AI Feedback</h3>
+            <p>Save and review feedback from ChatGPT for each writing attempt.</p>
+          </div>
+        </div>
+
+        <div id="feedbackList" class="history-list">
+          <p class="empty-state">
+          No saved feedback yet. Complete a writing task, get feedback from ChatGPT and save it here.
+          </p>
         </div>
       </article>
     </section>
